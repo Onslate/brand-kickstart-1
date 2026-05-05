@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1-hour Branding Challenge</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); }
+    .challenge-wrap { padding: 1.5rem 0; }
+    .phase-nav { display: flex; gap: 6px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .nav-btn { padding: 6px 14px; font-size: 13px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+    .nav-btn.active { background: #0C1024; color: #F4F6FF; border-color: #0C1024; }
+    .nav-btn:hover:not(.active) { background: var(--color-background-secondary); }
+    .phase-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.5rem; margin-bottom: 1rem; }
+    .phase-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; }
+    .phase-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+    .phase-tag { font-size: 12px; padding: 4px 10px; border-radius: var(--border-radius-md); background: #204BFF15; color: #204BFF; font-weight: 500; }
+    .timer-block { display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; padding: 10px 14px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); }
+    .timer-icon { font-size: 16px; }
+    .timer-label { font-size: 13px; color: var(--color-text-secondary); }
+    .timer-time { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-left: auto; }
+    .timer-countdown { font-size: 22px; font-weight: 500; color: #204BFF; min-width: 60px; text-align: right; }
+    .start-btn { font-size: 13px; padding: 5px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); cursor: pointer; color: var(--color-text-secondary); }
+    .start-btn.running { background: #FFC926; color: #0C1024; border-color: #FFC926; }
+    .start-btn.done { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+    .field-group { margin-bottom: 1.25rem; }
+    .field-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; display: block; }
+    .field-hint { font-size: 12px; color: var(--color-text-tertiary); margin-bottom: 6px; font-style: italic; }
+    textarea { width: 100%; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 14px; font-family: var(--font-sans); color: var(--color-text-primary); background: var(--color-background-primary); resize: vertical; min-height: 64px; line-height: 1.5; }
+    textarea:focus { outline: none; border-color: #204BFF; }
+    .keyword-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .kw-chip { padding: 5px 12px; border: 0.5px solid var(--color-border-tertiary); border-radius: 99px; font-size: 13px; cursor: pointer; color: var(--color-text-secondary); background: var(--color-background-primary); transition: all 0.12s; }
+    .kw-chip.selected { background: #204BFF; color: #F4F6FF; border-color: #204BFF; }
+    .color-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .color-pick { width: 36px; height: 36px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: all 0.12s; }
+    .color-pick.selected { border-color: #204BFF; transform: scale(1.15); }
+    .color-custom { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .color-custom input[type=color] { width: 36px; height: 36px; border: none; background: none; cursor: pointer; padding: 0; }
+    .color-custom span { font-size: 13px; color: var(--color-text-secondary); }
+    .export-btn { width: 100%; padding: 12px; background: #0C1024; color: #F4F6FF; border: none; border-radius: var(--border-radius-md); font-size: 15px; font-weight: 500; cursor: pointer; margin-top: 0.5rem; }
+    .export-btn:hover { background: #204BFF; }
+    .progress-bar { height: 4px; background: var(--color-background-secondary); border-radius: 2px; margin-bottom: 1.5rem; overflow: hidden; }
+    .progress-fill { height: 100%; background: #204BFF; border-radius: 2px; transition: width 0.3s; }
+    .divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 1.25rem 0; }
+    .tone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .tone-chip { padding: 8px 12px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); font-size: 13px; cursor: pointer; color: var(--color-text-secondary); background: var(--color-background-primary); text-align: center; transition: all 0.12s; }
+    .tone-chip.selected { background: #0C1024; color: #F4F6FF; border-color: #0C1024; }
+    .section-sub { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 10px; }
+    .summary-block { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+    .summary-label { font-size: 12px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .summary-value { font-size: 14px; color: var(--color-text-primary); line-height: 1.5; white-space: pre-wrap; }
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      --color-background-primary: #FFFFFF;
+      --color-background-secondary: #F6F8FB;
+      --color-text-primary: #0C1024;
+      --color-text-secondary: #586069;
+      --color-text-tertiary: #959DA5;
+      --color-border-secondary: #E1E4E8;
+      --color-border-tertiary: #D0D7DE;
+      --border-radius-md: 6px;
+      --border-radius-lg: 12px;
+    }
+    body {
+      background: var(--color-background-secondary);
+      color: var(--color-text-primary);
+      padding: 2rem 1rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  </style>
+</head>
+<body>
+<div class="challenge-wrap">
+  <h2 class="sr-only">1-hour branding challenge template</h2>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+
+  <div class="phase-nav" id="phaseNav"></div>
+
+  <div id="phaseContent"></div>
+</div>
+
+<script>
+const phases = [
+  {
+    id: 'kern',
+    label: 'Fase 1 — Kern',
+    time: 10,
+    tag: '0 – 10 min',
+    fields: [
+      { key: 'naam', label: 'Naam van het project / merk', hint: 'Kan een werktitel zijn', type: 'text' },
+      { key: 'voor_wie', label: 'Voor wie is dit?', hint: 'Wie is de doelgroep? Wees specifiek.', type: 'textarea' },
+      { key: 'wat_doe_je', label: 'Wat doe je voor hen?', hint: 'Het aanbod in 1 zin.', type: 'textarea' },
+      { key: 'waarom_jij', label: 'Waarom jij?', hint: 'Wat maakt jou uniek of anders dan de rest?', type: 'textarea' },
+      { key: 'missie', label: 'Missie in 1 zin', hint: 'Vul in: "Ik help [doelgroep] met [probleem] zodat [resultaat]."', type: 'textarea' },
+    ]
+  },
+  {
+    id: 'persoonlijkheid',
+    label: 'Fase 2 — Persoonlijkheid',
+    time: 10,
+    tag: '10 – 20 min',
+    fields: [
+      {
+        key: 'kernwoorden', label: 'Kernwoorden (kies er 3 – 5)', hint: 'Welke woorden beschrijven de energie van dit merk?', type: 'chips',
+        options: ['Speels','Serieus','Bold','Zacht','Minimalistisch','Maximalistisch','Warm','Koel','Energiek','Rustig','Rebels','Professioneel','Authentiek','Premium','Toegankelijk','Mysterieus','Vrolijk','Luxe','Rauw','Poëtisch']
+      },
+      {
+        key: 'tov', label: 'Tone of voice', hint: 'Hoe praat dit merk?', type: 'tone',
+        options: ['Informeel & casual','Formeel & zakelijk','Persoonlijk & warm','Direct & daadkrachtig','Speels & grappig','Inspirerend & poëtisch']
+      },
+      { key: 'als_persoon', label: 'Als dit merk een persoon was…', hint: 'Wie is het? Hoe loopt hij/zij een ruimte in? Wat voor kleding draagt diegene?', type: 'textarea' },
+      { key: 'niet', label: 'Dit merk is NIET…', hint: 'Wat wil je expliciet vermijden?', type: 'textarea' },
+    ]
+  },
+  {
+    id: 'visueel',
+    label: 'Fase 3 — Visuele richting',
+    time: 15,
+    tag: '20 – 35 min',
+    fields: [
+      {
+        key: 'sfeer', label: 'Visuele sfeer (kies er 1 – 2)', hint: 'Wat voor gevoel moet de visuele stijl oproepen?', type: 'chips',
+        options: ['Clean & minimalistisch','Bold & grafisch','Organisch & handgemaakt','Dark & moody','Licht & luchtig','Retro & nostalgisch','Futuristisch','Maximalistisch & rijk','Editorial','Street & urban','Romantisch','Industrieel']
+      },
+      { key: 'kleuren', label: 'Kleurenpalette (max. 4 kleuren)', hint: 'Kies of typ je eigen kleuren in.', type: 'colors' },
+      { key: 'typografie_vibe', label: 'Typografie vibe', hint: 'Denk in gevoel: Serif / Sans-serif / Display / Handgeschreven / Mono?', type: 'textarea' },
+      { key: 'referenties', label: 'Visuele referenties / inspiratie', hint: 'Namen van merken, accounts of stijlen die je aanspreken.', type: 'textarea' },
+      { key: 'absoluut_niet', label: 'Visueel absoluut NIET', hint: 'Welke stijlen of kleuren wil je niet?', type: 'textarea' },
+    ]
+  },
+  {
+    id: 'positionering',
+    label: 'Fase 4 — Positionering',
+    time: 10,
+    tag: '35 – 45 min',
+    fields: [
+      { key: 'concurrent', label: 'Wie zijn de directe concurrenten?', hint: 'Benoem 2 – 3 namen of typen.', type: 'textarea' },
+      { key: 'verschil', label: 'Waarin verschil je van hen?', hint: 'Qua aanbod, stijl, doelgroep of aanpak?', type: 'textarea' },
+      { key: 'positie_zin', label: 'Positioneringszin', hint: '"Voor [doelgroep] die [situatie], zijn wij de [type merk] die [verschil] biedt."', type: 'textarea' },
+      { key: 'prijs_vibe', label: 'Prijspositie & gevoel', hint: 'Toegankelijk / Mid-range / Premium / Exclusief? En waarom?', type: 'textarea' },
+    ]
+  },
+  {
+    id: 'content',
+    label: 'Fase 5 — Content & aanwezigheid',
+    time: 10,
+    tag: '45 – 55 min',
+    fields: [
+      {
+        key: 'platforms', label: 'Platforms (kies)', hint: 'Waar ga je dit merk neerzetten?', type: 'chips',
+        options: ['Instagram','TikTok','LinkedIn','Pinterest','YouTube','Substack / blog','Website','Podcast','Behance / portfolio']
+      },
+      { key: 'content_pillars', label: 'Content pillars (3 thema\'s)', hint: 'Welke 3 onderwerpen ga je consequent behandelen?', type: 'textarea' },
+      { key: 'format', label: 'Favoriete contentformaat', hint: 'Reels / Carrousels / Stories / Long-form / Foto\'s / Tekst…', type: 'textarea' },
+      { key: 'cta', label: 'Wat wil je dat mensen doen?', hint: 'De primaire CTA van dit merk.', type: 'textarea' },
+    ]
+  },
+  {
+    id: 'samenvatting',
+    label: 'Fase 6 — Samenvatting',
+    time: 5,
+    tag: '55 – 60 min',
+    fields: [],
+    isSummary: true
+  }
+];
+
+const allData = {};
+const timers = {};
+const timerIntervals = {};
+
+let currentPhase = 0;
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return m + ':' + String(sec).padStart(2, '0');
+}
+
+function buildNav() {
+  const nav = document.getElementById('phaseNav');
+  nav.innerHTML = '';
+  phases.forEach((p, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'nav-btn' + (i === currentPhase ? ' active' : '');
+    btn.textContent = 'F' + (i + 1);
+    btn.title = p.label;
+    btn.onclick = () => { saveCurrentData(); currentPhase = i; render(); };
+    nav.appendChild(btn);
+  });
+}
+
+function saveCurrentData() {
+  const phase = phases[currentPhase];
+  if (!allData[phase.id]) allData[phase.id] = {};
+  phase.fields.forEach(f => {
+    const el = document.getElementById('field_' + f.key);
+    if (!el) return;
+    if (f.type === 'chips' || f.type === 'tone') {
+      allData[phase.id][f.key] = el.dataset.selected || '';
+    } else if (f.type === 'colors') {
+      allData[phase.id][f.key] = el.dataset.selected || '';
+    } else {
+      allData[phase.id][f.key] = el.value || '';
+    }
+  });
+}
+
+function updateProgress() {
+  let filled = 0, total = 0;
+  phases.forEach(p => {
+    p.fields.forEach(f => {
+      total++;
+      const d = allData[p.id];
+      if (d && d[f.key] && d[f.key].trim()) filled++;
+    });
+  });
+  const pct = total ? Math.round(filled / total * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function startTimer(phaseId, seconds) {
+  if (timerIntervals[phaseId]) return;
+  if (!timers[phaseId]) timers[phaseId] = seconds;
+  const el = document.getElementById('countdown_' + phaseId);
+  const btn = document.getElementById('timerbtn_' + phaseId);
+  if (btn) { btn.textContent = 'Bezig'; btn.className = 'start-btn running'; }
+  timerIntervals[phaseId] = setInterval(() => {
+    timers[phaseId]--;
+    if (el) el.textContent = formatTime(timers[phaseId]);
+    if (timers[phaseId] <= 0) {
+      clearInterval(timerIntervals[phaseId]);
+      timerIntervals[phaseId] = null;
+      if (btn) { btn.textContent = 'Klaar'; btn.className = 'start-btn done'; }
+    }
+  }, 1000);
+}
+
+function buildChips(field, saved) {
+  const wrap = document.createElement('div');
+  wrap.id = 'field_' + field.key;
+  wrap.dataset.selected = saved || '';
+  const selected = (saved || '').split(',').filter(Boolean);
+  const grid = document.createElement('div');
+  grid.className = 'keyword-grid';
+  field.options.forEach(opt => {
+    const chip = document.createElement('span');
+    chip.className = 'kw-chip' + (selected.includes(opt) ? ' selected' : '');
+    chip.textContent = opt;
+    chip.onclick = () => {
+      const cur = (wrap.dataset.selected || '').split(',').filter(Boolean);
+      const idx = cur.indexOf(opt);
+      if (idx >= 0) cur.splice(idx, 1); else cur.push(opt);
+      wrap.dataset.selected = cur.join(',');
+      chip.classList.toggle('selected');
+    };
+    grid.appendChild(chip);
+  });
+  wrap.appendChild(grid);
+  return wrap;
+}
+
+function buildColors(field, saved) {
+  const preset = ['#0C1024','#204BFF','#FFC926','#F4F6FF','#FF3B5C','#00C2A0','#FF6B00','#8B5CF6','#E8DCC8','#1A1A1A'];
+  const wrap = document.createElement('div');
+  wrap.id = 'field_' + field.key;
+  wrap.dataset.selected = saved || '';
+  const selArr = (saved || '').split(',').filter(Boolean);
+  const row = document.createElement('div');
+  row.className = 'color-row';
+  preset.forEach(col => {
+    const swatch = document.createElement('div');
+    swatch.className = 'color-pick' + (selArr.includes(col) ? ' selected' : '');
+    swatch.style.background = col;
+    swatch.title = col;
+    swatch.onclick = () => {
+      const cur = (wrap.dataset.selected || '').split(',').filter(Boolean);
+      const idx = cur.indexOf(col);
+      if (idx >= 0) { cur.splice(idx, 1); swatch.classList.remove('selected'); }
+      else if (cur.length < 4) { cur.push(col); swatch.classList.add('selected'); }
+      wrap.dataset.selected = cur.join(',');
+    };
+    row.appendChild(swatch);
+  });
+  wrap.appendChild(row);
+  const custom = document.createElement('div');
+  custom.className = 'color-custom';
+  const cpick = document.createElement('input');
+  cpick.type = 'color';
+  cpick.value = '#204BFF';
+  const clabel = document.createElement('span');
+  clabel.textContent = 'Eigen kleur toevoegen';
+  const addbtn = document.createElement('button');
+  addbtn.textContent = '+ Voeg toe';
+  addbtn.style.cssText = 'font-size:12px;padding:4px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);';
+  addbtn.onclick = () => {
+    const col = cpick.value;
+    const cur = (wrap.dataset.selected || '').split(',').filter(Boolean);
+    if (cur.length < 4 && !cur.includes(col)) {
+      cur.push(col);
+      wrap.dataset.selected = cur.join(',');
+      const s = document.createElement('div');
+      s.className = 'color-pick selected';
+      s.style.background = col;
+      s.title = col;
+      s.onclick = () => {
+        const c2 = (wrap.dataset.selected || '').split(',').filter(Boolean);
+        const i2 = c2.indexOf(col);
+        if (i2 >= 0) { c2.splice(i2, 1); wrap.dataset.selected = c2.join(','); s.remove(); }
+      };
+      row.appendChild(s);
+    }
+  };
+  custom.appendChild(cpick); custom.appendChild(clabel); custom.appendChild(addbtn);
+  wrap.appendChild(custom);
+  return wrap;
+}
+
+function buildSummary() {
+  const div = document.createElement('div');
+  const labels = {
+    naam: 'Merknaam', voor_wie: 'Doelgroep', wat_doe_je: 'Aanbod', waarom_jij: 'Onderscheidend vermogen', missie: 'Missie',
+    kernwoorden: 'Kernwoorden', tov: 'Tone of voice', als_persoon: 'Als persoon', niet: 'Is niet',
+    sfeer: 'Visuele sfeer', kleuren: 'Kleuren', typografie_vibe: 'Typografie', referenties: 'Referenties', absoluut_niet: 'Visueel niet',
+    concurrent: 'Concurrenten', verschil: 'Verschil', positie_zin: 'Positionering', prijs_vibe: 'Prijspositie',
+    platforms: 'Platforms', content_pillars: 'Content pillars', format: 'Contentformaat', cta: 'CTA'
+  };
+  phases.slice(0, 5).forEach(p => {
+    const header = document.createElement('p');
+    header.className = 'section-sub';
+    header.textContent = p.label;
+    div.appendChild(header);
+    p.fields.forEach(f => {
+      const val = allData[p.id] && allData[p.id][f.key];
+      if (!val || !val.trim()) return;
+      const block = document.createElement('div');
+      block.className = 'summary-block';
+      block.innerHTML = '<div class="summary-label">' + (labels[f.key] || f.key) + '</div><div class="summary-value">' + val.replace(/</g,'&lt;') + '</div>';
+      div.appendChild(block);
+    });
+    const div2 = document.createElement('hr');
+    div2.className = 'divider';
+    div.appendChild(div2);
+  });
+
+  const exportBtn = document.createElement('button');
+  exportBtn.className = 'export-btn';
+  exportBtn.textContent = 'Kopieer samenvatting naar klembord';
+  exportBtn.onclick = () => {
+    let text = '— 1-HOUR BRANDING CHALLENGE —\n\n';
+    phases.slice(0, 5).forEach(p => {
+      text += p.label.toUpperCase() + '\n';
+      p.fields.forEach(f => {
+        const val = allData[p.id] && allData[p.id][f.key];
+        if (val && val.trim()) text += (labels[f.key] || f.key) + ': ' + val + '\n';
+      });
+      text += '\n';
+    });
+    navigator.clipboard.writeText(text).then(() => {
+      exportBtn.textContent = 'Gekopieerd!';
+      setTimeout(() => { exportBtn.textContent = 'Kopieer samenvatting naar klembord'; }, 2000);
+    });
+  };
+  div.appendChild(exportBtn);
+  return div;
+}
+
+function render() {
+  buildNav();
+  updateProgress();
+  const phase = phases[currentPhase];
+  if (!allData[phase.id]) allData[phase.id] = {};
+  const container = document.getElementById('phaseContent');
+  container.innerHTML = '';
+
+  const card = document.createElement('div');
+  card.className = 'phase-card';
+
+  const hdr = document.createElement('div');
+  hdr.className = 'phase-header';
+  hdr.innerHTML = '<span class="phase-title">' + phase.label + '</span><span class="phase-tag">' + phase.tag + '</span>';
+  card.appendChild(hdr);
+
+  if (!phase.isSummary) {
+    const timerBlock = document.createElement('div');
+    timerBlock.className = 'timer-block';
+    const remaining = timers[phase.id] !== undefined ? timers[phase.id] : phase.time * 60;
+    timerBlock.innerHTML = '<span class="timer-icon">⏱</span><span class="timer-label">' + phase.time + ' minuten voor deze fase</span><span class="timer-countdown" id="countdown_' + phase.id + '">' + formatTime(remaining) + '</span>';
+    const btn = document.createElement('button');
+    btn.className = 'start-btn' + (timerIntervals[phase.id] ? ' running' : (timers[phase.id] === 0 ? ' done' : ''));
+    btn.id = 'timerbtn_' + phase.id;
+    btn.textContent = timerIntervals[phase.id] ? 'Bezig' : (timers[phase.id] === 0 ? 'Klaar' : 'Start');
+    btn.onclick = () => startTimer(phase.id, phase.time * 60);
+    timerBlock.appendChild(btn);
+    card.appendChild(timerBlock);
+  }
+
+  if (phase.isSummary) {
+    saveCurrentData();
+    card.appendChild(buildSummary());
+  } else {
+    phase.fields.forEach(f => {
+      const fg = document.createElement('div');
+      fg.className = 'field-group';
+      const lbl = document.createElement('label');
+      lbl.className = 'field-label';
+      lbl.textContent = f.label;
+      fg.appendChild(lbl);
+      if (f.hint) {
+        const hint = document.createElement('span');
+        hint.className = 'field-hint';
+        hint.textContent = f.hint;
+        fg.appendChild(hint);
+      }
+      const saved = allData[phase.id][f.key] || '';
+      if (f.type === 'chips' || f.type === 'tone') {
+        if (f.type === 'tone') {
+          const grid = document.createElement('div');
+          grid.id = 'field_' + f.key;
+          grid.className = 'tone-grid';
+          grid.dataset.selected = saved;
+          const selArr = saved.split(',').filter(Boolean);
+          f.options.forEach(opt => {
+            const chip = document.createElement('div');
+            chip.className = 'tone-chip' + (selArr.includes(opt) ? ' selected' : '');
+            chip.textContent = opt;
+            chip.onclick = () => {
+              const cur = (grid.dataset.selected || '').split(',').filter(Boolean);
+              const idx = cur.indexOf(opt);
+              if (idx >= 0) cur.splice(idx, 1); else cur.push(opt);
+              grid.dataset.selected = cur.join(',');
+              chip.classList.toggle('selected');
+            };
+            grid.appendChild(chip);
+          });
+          fg.appendChild(grid);
+        } else {
+          fg.appendChild(buildChips(f, saved));
+        }
+      } else if (f.type === 'colors') {
+        fg.appendChild(buildColors(f, saved));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.id = 'field_' + f.key;
+        ta.value = saved;
+        ta.rows = 3;
+        ta.placeholder = '';
+        fg.appendChild(ta);
+      }
+      card.appendChild(fg);
+    });
+
+    const navRow = document.createElement('div');
+    navRow.style.cssText = 'display:flex;justify-content:space-between;margin-top:1.25rem;';
+    if (currentPhase > 0) {
+      const prev = document.createElement('button');
+      prev.textContent = '← Vorige fase';
+      prev.style.cssText = 'padding:8px 16px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);cursor:pointer;font-size:14px;color:var(--color-text-secondary);';
+      prev.onclick = () => { saveCurrentData(); currentPhase--; render(); };
+      navRow.appendChild(prev);
+    } else { navRow.appendChild(document.createElement('span')); }
+    if (currentPhase < phases.length - 1) {
+      const next = document.createElement('button');
+      next.textContent = 'Volgende fase →';
+      next.style.cssText = 'padding:8px 16px;background:#0C1024;color:#F4F6FF;border:none;border-radius:var(--border-radius-md);cursor:pointer;font-size:14px;font-weight:500;';
+      next.onclick = () => { saveCurrentData(); currentPhase++; render(); };
+      navRow.appendChild(next);
+    }
+    card.appendChild(navRow);
+  }
+
+  container.appendChild(card);
+}
+
+render();
+</script>
+</body>
+</html>
